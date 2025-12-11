@@ -84,6 +84,7 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($apps as $app) {
+            $roleNames = array_unique([...$app['roles'], 'superadmin']);
             $clientId = (string) Str::uuid();
             $clientSecret = Str::random(40);
 
@@ -111,7 +112,7 @@ class DatabaseSeeder extends Seeder
                 ]
             );
 
-            $roleIds = Role::whereIn('name', $app['roles'])->pluck('id');
+            $roleIds = Role::whereIn('name', $roleNames)->pluck('id');
             $application->roles()->sync($roleIds);
         }
     }

@@ -13,9 +13,12 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-vue-next';
+import { Link, usePage } from '@inertiajs/vue3';
+import { BookOpen, Folder, LayoutGrid, Settings2, UsersRound } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
+
+const page = usePage();
+const roles = (page.props.auth?.roles as string[]) || [];
 
 const mainNavItems: NavItem[] = [
     {
@@ -23,6 +26,25 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
+    ...(roles.includes('admin') || roles.includes('superadmin')
+        ? [
+              {
+                  title: 'Admin - Applications',
+                  href: '/admin/applications',
+                  icon: Settings2,
+              },
+              {
+                  title: 'Admin - Users',
+                  href: '/admin/users',
+                  icon: UsersRound,
+              },
+              {
+                  title: 'Admin - Logs',
+                  href: '/admin/logs',
+                  icon: Folder,
+              },
+          ]
+        : []),
 ];
 
 const footerNavItems: NavItem[] = [

@@ -4,6 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Form, Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
@@ -61,9 +69,18 @@ const editForms = reactive(
     ),
 );
 
-const isEditing = (id: number) => editingId.value === id;
-const startEdit = (id: number) => (editingId.value = id);
-const stopEdit = () => (editingId.value = null);
+const isEditing = (id: number) => activeEditId.value === id && editModalOpen.value;
+const startEdit = (id: number) => {
+    activeEditId.value = id;
+    editModalOpen.value = true;
+};
+const stopEdit = () => {
+    activeEditId.value = null;
+    editModalOpen.value = false;
+};
+const createModalOpen = ref(false);
+const editModalOpen = ref(false);
+const activeEditId = ref<number | null>(null);
 </script>
 
 <template>
@@ -78,70 +95,11 @@ const stopEdit = () => (editingId.value = null);
                             Kelola aplikasi client SSO dan mapping role.
                         </p>
                     </div>
-                    <Badge variant="secondary">{{ applications.length }} apps</Badge>
+                    <div class="flex items-center gap-3">
+                        <Badge variant="secondary">{{ applications.length }} apps</Badge>
+                        <Button @click="createModalOpen = true">Tambah aplikasi</Button>
+                    </div>
                 </div>
-                <Form
-                    class="mt-6 grid gap-4 md:grid-cols-2"
-                    @submit.prevent="createForm.post('/admin/applications', { onSuccess: () => createForm.reset() })"
-                >
-                    <div class="grid gap-2">
-                        <Label>Name</Label>
-                        <Input v-model="createForm.name" required placeholder="Smart School System" />
-                        <InputError :message="createForm.errors.name" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label>Slug</Label>
-                        <Input v-model="createForm.slug" required placeholder="sss" />
-                        <InputError :message="createForm.errors.slug" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label>Base URL</Label>
-                        <Input v-model="createForm.base_url" required placeholder="https://sss.sabira-iibs.id" />
-                        <InputError :message="createForm.errors.base_url" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label>Redirect URI</Label>
-                        <Input v-model="createForm.redirect_uri" required placeholder="https://.../callback" />
-                        <InputError :message="createForm.errors.redirect_uri" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label>Category</Label>
-                        <Input v-model="createForm.category" placeholder="Akademik" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label>Icon</Label>
-                        <Input v-model="createForm.icon" placeholder="heroicon-academic-cap" />
-                    </div>
-                    <div class="md:col-span-2 grid gap-2">
-                        <Label>Description</Label>
-                        <Input v-model="createForm.description" placeholder="Portal akademik & kesiswaan" />
-                    </div>
-                    <div class="md:col-span-2">
-                        <Label>Roles</Label>
-                        <div class="mt-2 flex flex-wrap gap-2">
-                            <label
-                                v-for="role in roles"
-                                :key="role"
-                                class="flex cursor-pointer items-center gap-2 rounded border px-3 py-1 text-sm"
-                            >
-                                <input
-                                    type="checkbox"
-                                    :value="role"
-                                    v-model="createForm.roles"
-                                    class="rounded border-muted-foreground"
-                                />
-                                <span>{{ role }}</span>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="md:col-span-2 flex items-center gap-3">
-                        <label class="flex items-center gap-2 text-sm">
-                            <input type="checkbox" v-model="createForm.is_active" class="rounded border-muted-foreground" />
-                            <span>Active</span>
-                        </label>
-                        <Button type="submit" :disabled="createForm.processing">Create application</Button>
-                    </div>
-                </Form>
             </div>
 
             <div v-if="flashStatus" class="rounded-lg border border-green-500/50 bg-green-50 p-4 text-sm text-green-800">
@@ -174,7 +132,7 @@ const stopEdit = () => (editingId.value = null);
                     </div>
 
                     <div class="mt-4 flex flex-wrap gap-2">
-                        <Button size="sm" variant="outline" @click="startEdit(app.id)" v-if="!isEditing(app.id)">Edit</Button>
+                        <Button size="sm" variant="outline" @click="startEdit(app.id)">Edit</Button>
                         <Form
                             v-bind="{}"
                             method="post"
@@ -286,5 +244,168 @@ const stopEdit = () => (editingId.value = null);
                 </div>
             </div>
         </div>
+
+        <Dialog :open="createModalOpen" @update:open="createModalOpen = $event">
+            <DialogContent class="sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle>Tambah aplikasi</DialogTitle>
+                    <DialogDescription>Daftarkan aplikasi baru untuk SSO.</DialogDescription>
+                </DialogHeader>
+                <Form
+                    class="grid gap-4 md:grid-cols-2"
+                    @submit.prevent="
+                        createForm.post('/admin/applications', {
+                            onSuccess: () => {
+                                createForm.reset();
+                                createModalOpen = false;
+                            },
+                        })
+                    "
+                >
+                    <div class="grid gap-2">
+                        <Label>Name</Label>
+                        <Input v-model="createForm.name" required placeholder="Smart School System" />
+                        <InputError :message="createForm.errors.name" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Slug</Label>
+                        <Input v-model="createForm.slug" required placeholder="sss" />
+                        <InputError :message="createForm.errors.slug" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Base URL</Label>
+                        <Input v-model="createForm.base_url" required placeholder="https://sss.sabira-iibs.id" />
+                        <InputError :message="createForm.errors.base_url" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Redirect URI</Label>
+                        <Input v-model="createForm.redirect_uri" required placeholder="https://.../callback" />
+                        <InputError :message="createForm.errors.redirect_uri" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Category</Label>
+                        <Input v-model="createForm.category" placeholder="Akademik" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Icon (URL)</Label>
+                        <Input v-model="createForm.icon" placeholder="https://example.com/logo.png" />
+                    </div>
+                    <div class="md:col-span-2 grid gap-2">
+                        <Label>Description</Label>
+                        <Input v-model="createForm.description" placeholder="Portal akademik & kesiswaan" />
+                    </div>
+                    <div class="md:col-span-2">
+                        <Label>Roles</Label>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            <label
+                                v-for="role in roles"
+                                :key="role"
+                                class="flex cursor-pointer items-center gap-2 rounded border px-3 py-1 text-sm"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :value="role"
+                                    v-model="createForm.roles"
+                                    class="rounded border-muted-foreground"
+                                />
+                                <span>{{ role }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <DialogFooter class="md:col-span-2">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-2 text-sm">
+                                <input type="checkbox" v-model="createForm.is_active" class="rounded border-muted-foreground" />
+                                <span>Active</span>
+                            </label>
+                            <Button type="submit" :disabled="createForm.processing">Simpan</Button>
+                            <Button type="button" variant="ghost" @click="createModalOpen = false">Batal</Button>
+                        </div>
+                    </DialogFooter>
+                </Form>
+            </DialogContent>
+        </Dialog>
+
+        <Dialog :open="editModalOpen" @update:open="editModalOpen = $event">
+            <DialogContent class="sm:max-w-xl" v-if="activeEditId && editForms[activeEditId]">
+                <DialogHeader>
+                    <DialogTitle>Edit aplikasi</DialogTitle>
+                    <DialogDescription>Perbarui detail aplikasi dan mapping role.</DialogDescription>
+                </DialogHeader>
+                <Form
+                    @submit.prevent="
+                        editForms[activeEditId].put(`/admin/applications/${activeEditId}`, {
+                            onSuccess: stopEdit,
+                        })
+                    "
+                    class="grid gap-4 md:grid-cols-2"
+                >
+                    <div class="grid gap-2">
+                        <Label>Name</Label>
+                        <Input v-model="editForms[activeEditId].name" />
+                        <InputError :message="editForms[activeEditId].errors.name" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Slug</Label>
+                        <Input v-model="editForms[activeEditId].slug" />
+                        <InputError :message="editForms[activeEditId].errors.slug" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Base URL</Label>
+                        <Input v-model="editForms[activeEditId].base_url" />
+                        <InputError :message="editForms[activeEditId].errors.base_url" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Redirect URI</Label>
+                        <Input v-model="editForms[activeEditId].redirect_uri" />
+                        <InputError :message="editForms[activeEditId].errors.redirect_uri" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Category</Label>
+                        <Input v-model="editForms[activeEditId].category" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Icon (URL)</Label>
+                        <Input v-model="editForms[activeEditId].icon" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label>Description</Label>
+                        <Input v-model="editForms[activeEditId].description" />
+                    </div>
+                    <div class="md:col-span-2">
+                        <Label>Roles</Label>
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            <label
+                                v-for="role in roles"
+                                :key="role"
+                                class="flex cursor-pointer items-center gap-2 rounded border px-3 py-1 text-sm"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :value="role"
+                                    v-model="editForms[activeEditId].roles"
+                                    class="rounded border-muted-foreground"
+                                />
+                                <span>{{ role }}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <DialogFooter class="md:col-span-2">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="flex items-center gap-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    v-model="editForms[activeEditId].is_active"
+                                    class="rounded border-muted-foreground"
+                                />
+                                <span>Active</span>
+                            </label>
+                            <Button type="submit" :disabled="editForms[activeEditId].processing">Simpan</Button>
+                            <Button type="button" variant="ghost" @click="stopEdit">Batal</Button>
+                        </div>
+                    </DialogFooter>
+                </Form>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>

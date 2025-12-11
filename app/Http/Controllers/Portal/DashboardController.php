@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
         $applications = Application::query()
             ->where('is_active', true)
-            ->when(count($roles) > 0, function ($query) use ($roles) {
+            ->when($user && $user->hasRole('superadmin') === false, function ($query) use ($roles) {
                 $query->whereHas('roles', function ($roleQuery) use ($roles) {
                     $roleQuery->whereIn('name', $roles);
                 });

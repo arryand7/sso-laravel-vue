@@ -91,6 +91,24 @@
 
 :root {
     --background: hsl(0 0% 100%);
+    --foreground: hsl(222 47% 11%);
+    --card: hsl(0 0% 100%);
+    --card-foreground: hsl(222 47% 11%);
+    --popover: hsl(0 0% 100%);
+    --popover-foreground: hsl(222 47% 11%);
+    --primary: hsl(220 83% 53%); /* blue-600 */
+    --primary-foreground: hsl(0 0% 98%);
+    --secondary: hsl(215 20% 82%); /* slate-300 */
+    --secondary-foreground: hsl(222 47% 11%);
+    --muted: hsl(214 32% 96%); /* slate-100 */
+    --muted-foreground: hsl(215 16% 47%);
+    --accent: hsl(157 65% 45%); /* emerald-500 */
+    --accent-foreground: hsl(0 0% 100%);
+    --destructive: hsl(0 72% 51%);
+    --destructive-foreground: hsl(0 0% 98%);
+    --border: hsl(214 32% 91%);
+    --input: hsl(214 32% 91%);
+    --ring: hsl(220 83% 53%);
     --foreground: hsl(0 0% 3.9%);
     --card: hsl(0 0% 100%);
     --card-foreground: hsl(0 0% 3.9%);
